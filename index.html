@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALFARISYAH</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+.neon-line{
+  border:none;
+  height:1px;
+  margin:20px 0;
+  background:linear-gradient(
+    90deg,
+    transparent,
+    #00ffff,
+    transparent
+  );
+}
+
+.contact-box{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.contact-item{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:12px;
+  border-radius:12px;
+  text-decoration:none;
+  color:#00ffff;
+  font-size:15px;
+  border:1px solid rgba(0,255,255,.4);
+  background:rgba(0,255,255,.06);
+  transition:.25s;
+}
+
+.contact-item:hover{
+  box-shadow:0 0 20px #00ffff;
+  background:rgba(0,255,255,.18);
+  transform:scale(1.04);
+}
+*{box-sizing:border-box;font-family:'Orbitron',sans-serif}
+html,body{margin:0;width:100%;height:100%;background:#05010d;color:#fff;overflow-x:hidden;overflow-y:auto}
+canvas{position:fixed;inset:0;z-index:-1}
+.hidden{display:none!important}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.neon-card{background:rgba(10,10,30,.85);border-radius:18px;padding:26px;box-shadow:0 0 25px #00ffff}
+
+/* Navbar */
+#hamburger{position:fixed;top:15px;left:15px;font-size:28px;cursor:pointer;z-index:20}
+#nav{position:fixed;top:0;left:-260px;width:240px;height:100%;background:#060014;box-shadow:0 0 25px #00ffff;padding:30px;transition:.3s;z-index:19}
+#nav a{display:block;margin:20px 0;font-size:18px;color:#00ffff;text-decoration:none;cursor:pointer}
+
+/* Pages */
+.page{position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;padding:90px 20px}
+
+/* Profile */
+.profile{width:150px;height:150px;border-radius:50%;object-fit:cover;box-shadow:0 0 30px #00ffff;margin-bottom:18px}
+.neon-name{color:#00ffff}
+#greet::after{
+  content:'|';
+  margin-left:4px;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink{
+  0%,50%{opacity:1}
+  51%,100%{opacity:0}
+}
+/* TOOLS DOWNLOAD BUTTON */
+.media-box{
+margin-top:30px;
+padding-top:10px;
+}
+
+.media-box video,
+.media-box audio{
+margin-bottom:14px;
+}
+
+.download-wrap{
+margin-top:10px;
+}
+/* Login */
+#loginModal,#playGate{
+position:fixed;inset:0;z-index:30;
+display:flex;align-items:center;justify-content:center;
+background:rgba(0,0,0,.6);backdrop-filter:blur(6px)
+}
+#loginModal input{
+padding:14px;width:230px;margin-top:10px;
+border-radius:10px;border:2px solid #00ffff;
+background:#000;color:#fff;text-align:center
+}
+#loginModal input.error{border-color:red;animation:shake .3s}
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-6px)}
+50%{transform:translateX(6px)}
+75%{transform:translateX(-6px)}
+100%{transform:translateX(0)}
+}
+#loginModal button,#playGate button{
+margin-top:16px;padding:12px 30px;
+border-radius:10px;border:none;
+background:#00ffff;color:#000;font-weight:bold;font-size:16px
+}
+.warn{color:red;font-size:.85em;margin-top:8px}
+.tekss{
+  font-family: Sans-Serif;
+  text-align: justify;
+  line-height: 1.6;
+}
+.teks{
+  font-variant: small-caps;
+  letter-spacing: 0.5px;
+}
+/* Tools */
+.tool{margin-top:30px}
+.tool input{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:1px solid #00ffff;background:#000;color:#fff}
+.tool button{margin-top:14px;padding:10px 22px;border-radius:10px;border:none;background:#00ffff;color:#000}
+.result{margin-top:26px}
+.result img,.result video,.result audio{
+max-width:100%;border-radius:14px;
+box-shadow:0 0 18px #00ffff;display:block;margin:auto
+}
+.download-wrap{
+margin-top:16px;padding:14px;
+border-radius:10px;background:rgba(0,255,255,.1);
+text-align:center
+}
+.download-wrap a{color:#00ffff;text-decoration:none;display:block;margin:6px 0}
+.float{
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-12px)}
+  100%{transform:translateY(0)}
+}
+</style>
+</head>
+
+<body>
+<canvas id="bg"></canvas>
+
+<div id="hamburger">☰</div>
+<div id="nav">
+<a onclick="navigate('home')">Home</a>
+<a onclick="navigate('about')">About Me</a>
+<a onclick="navigate('tools')">Tools AI</a>
+</div>
+
+<!-- LOGIN -->
+<div id="loginModal">
+<div class="neon-card center">
+<h2>Login Neon</h2>
+<input id="username" placeholder="Nama">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Masuk</button>
+<div id="warn" class="warn"></div>
+</div>
+</div>
+
+<!-- PLAY GATE -->
+<div id="playGate" class="hidden">
+<div class="neon-card center">
+<h2>Mulai Menjelajah</h2>
+<p>Tekan tombol untuk memulai pengalaman</p>
+<button onclick="startMusic()">▶ PLAY</button>
+</div>
+</div>
+
+<audio id="bgm" src="https://files.catbox.moe/icc71n.mp3" loop></audio>
+
+<!-- HOME -->
+<div id="home" class="page hidden center">
+<img src="https://files.catbox.moe/y3gsiw.jpg" class="profile float">
+<h2>Halo <span id="greet" class="neon-name"></span></h2>
+<p class="teks">Selamat datang di web saya(Alfaro) | saya duduk di bangku SMP.</p>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="page hidden center">
+  <div class="neon-card" style="max-width:420px;width:100%">
+
+    <h2>About Me</h2>
+    <p class="tekss">
+      Halo selamat datang di Website ku, aku seorang developer yang duduk di bangku SMP, eits jangan salah meski aku duduk di bangku SMP aku sudah punya penghasilan online sendiri, karna aku membuka bisnis, diantaranya: <i class="tekss">jasa ban wa, jasa ban ig dan tiktok, jasa stalk ig/tiktok/youtube, jasa unban wa, jasa rename script, jasa promosi, jasa suntik all sosmed, jasa rename apk, jual apk mod, jual apk bug, jual saluran wa, jual script bot wa/telegram, dan masih banyak lagi </i>. Dari itu semua aku bisa dapat puluhan bahkan ratusan ribu perhari. Aku sudah taruh beberapa tools di sini, suka website ini? ayo bantu kembangkan dengan request fitur melalui kontak di bawah👇
+    </p>
+
+    <hr class="neon-line">
+
+    <div class="contact-box">
+
+      <a href="https://ngl.link/formee42804"
+         target="_blank"
+         class="contact-item">
+        🔗 <span>NGL Link</span>
+      </a>
+
+      <a href="https://wa.me/6282381068912"
+         target="_blank"
+         class="contact-item">
+        💬 <span>WhatsApp</span>
+      </a>
+
+      <a href="https://whatsapp.com/channel/0029Vb6fzu4IXnlpkH85k43x"
+         target="_blank"
+         class="contact-item">
+        📢 <span>Saluran WhatsApp</span>
+      </a>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- TOOLS -->
+<div id="tools" class="page hidden">
+<div class="neon-card">
+<h2>Tools AI</h2>
+
+<div class="tool">
+<h3>IQC v1</h3>
+<input id="iqc1" placeholder="Prompt">
+<button onclick="genIQC1()">Generate</button>
+<div id="r1" class="result"></div>
+</div>
+
+<div class="tool">
+<h3>IQC v2</h3>
+<input id="iqc2p" placeholder="Prompt">
+<input id="iqc2j" placeholder="Jam">
+<input id="iqc2b" placeholder="Baterai">
+<button onclick="genIQC2()">Generate</button>
+<div id="r2" class="result"></div>
+</div>
+
+<div class="tool">
+<h3>Downloader All Media</h3>
+<input id="dl" placeholder="URL TikTok / Media">
+<button onclick="genDL()">Ambil</button>
+<div id="r3" class="result"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+/* PARTICLES */
+const c=document.getElementById('bg'),x=c.getContext('2d');
+let w,h,p=[];
+function rs(){w=c.width=innerWidth;h=c.height=innerHeight}
+window.onresize=rs;rs();
+
+for(let i=0;i<60;i++){
+  p.push({
+    x:Math.random()*w,
+    y:Math.random()*h,
+    r:Math.random()*2+1,
+    vy:Math.random()*0.3+0.1,
+    alpha:Math.random()*0.6+0.2
+  });
+}
+
+(function animate(){
+  x.clearRect(0,0,w,h);
+  p.forEach(o=>{
+    x.fillStyle=`rgba(0,255,255,${o.alpha})`;
+    x.beginPath();
+    x.arc(o.x,o.y,o.r,0,Math.PI*2);
+    x.fill();
+    o.y-=o.vy;
+    if(o.y<0)o.y=h;
+  });
+  requestAnimationFrame(animate);
+})();
+
+/* NAV */
+const nav=document.getElementById('nav');
+hamburger.onclick=()=>nav.style.left='0';
+document.body.addEventListener('click',e=>{
+if(!nav.contains(e.target)&&e.target.id!=='hamburger')nav.style.left='-260px'
+});
+
+/* NAVIGATE */
+function navigate(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+nav.style.left='-260px'
+}
+
+/* LOGIN */
+function login(){
+if(!username.value||!password.value){
+warn.innerText='Lengkapi semua data';
+return;
+}
+if(password.value!=='ALFARO123'){
+warn.innerText='Password salah';
+return;
+}
+localStorage.setItem('user',username.value);
+
+/* LOGIN HILANG SELAMANYA */
+loginModal.classList.add('hidden');
+
+/* TAMPIL PLAY */
+playGate.classList.remove('hidden');
+}
+
+/* PLAY */
+function startMusic(){
+  const audio = document.getElementById('bgm');
+
+  audio.volume = 0.1;
+
+  audio.play().then(()=>{
+    console.log('Music playing');
+  }).catch(err=>{
+    console.log('Autoplay blocked:', err);
+  });
+
+  playGate.classList.add('hidden');
+  navigate('home');
+  startTypingName();
+}
+let typingInterval;
+
+function typeWriter(text, element, speed = 120){
+  element.innerHTML = '';
+  let i = 0;
+
+  const typing = setInterval(() => {
+    if(i < text.length){
+      element.innerHTML += text.charAt(i);
+      i++;
+    } else {
+      clearInterval(typing);
+    }
+  }, speed);
+}
+
+function startTypingName(){
+  const name = localStorage.getItem('user');
+  const target = document.getElementById('greet');
+
+  if(!name || !target) return;
+
+  typeWriter(name, target);
+
+  // ulang setiap 10 detik
+  clearInterval(typingInterval);
+  typingInterval = setInterval(() => {
+    typeWriter(name, target);
+  }, 10000);
+}
+
+/* TOOLS */
+function showMedia(id,url){
+fetch(url).then(r=>r.json()).then(d=>{
+const r=document.getElementById(id);
+r.innerHTML='';
+if(!d.result||!d.result.medias)return;
+d.result.medias.forEach(m=>{
+if(m.type==='video'){
+let v=document.createElement('video');
+v.src=m.url;v.controls=true;r.appendChild(v);
+}
+if(m.type==='audio'){
+let a=document.createElement('audio');
+a.src=m.url;a.controls=true;r.appendChild(a);
+}
+let w=document.createElement('div');
+w.className='download-wrap';
+w.innerHTML=`<a href="${m.url}" download>Download ${m.type}</a>`;
+r.appendChild(w);
+});
+});
+}
+
+
+/* IQC v1 */
+function genIQC1(){
+const r=document.getElementById('r1');
+r.innerHTML=`
+<img src="https://api-faa.my.id/faa/iqc?prompt=${encodeURIComponent(iqc1.value)}">
+<div class="download-wrap">
+<a href="https://api-faa.my.id/faa/iqc?prompt=${encodeURIComponent(iqc1.value)}" download>Download Gambar</a>
+</div>`;
+}
+
+/* IQC v2 */
+function genIQC2(){
+const url=`https://api-faa.my.id/faa/iqcv2?prompt=${encodeURIComponent(iqc2p.value)}&jam=${iqc2j.value}&batre=${iqc2b.value}`;
+const r=document.getElementById('r2');
+r.innerHTML=`
+<img src="${url}">
+<div class="download-wrap">
+<a href="${url}" download>Download Gambar</a>
+</div>`;
+}
+
+/* Downloader */
+function genDL(){
+const r=document.getElementById('r3');
+r.innerHTML='<p>Mengambil media...</p>';
+
+fetch(`https://api-faa.my.id/faa/aio?url=${encodeURIComponent(dl.value)}`)
+.then(res=>res.json())
+.then(d=>{
+r.innerHTML='';
+if(!d.result||!d.result.medias){
+r.innerHTML='Media tidak ditemukan';
+return;
+}
+
+/* === AMBIL SATU VIDEO SAJA (PRIORITAS NO WM) === */
+const video=d.result.medias.find(m=>m.type==='video');
+if(video){
+r.innerHTML+=`
+<div class="media-box">
+<video src="${video.url}" controls></video>
+<div class="download-wrap">
+<a href="${video.url}" download>⬇ Download Video</a>
+</div>
+</div>`;
+}
+
+/* === AUDIO === */
+d.result.medias
+.filter(m=>m.type==='audio')
+.forEach(a=>{
+r.innerHTML+=`
+<div class="media-box">
+<audio src="${a.url}" controls></audio>
+<div class="download-wrap">
+<a href="${a.url}" download>⬇ Download Audio</a>
+</div>
+</div>`;
+});
+});
+}
+
+/* INIT STATE */
+window.onload=()=>{
+const user=localStorage.getItem('user');
+
+/* SEMUA DISAMBUNYIKAN DULU */
+loginModal.classList.add('hidden');
+playGate.classList.add('hidden');
+
+/* SUDAH LOGIN */
+if(user){
+greet.innerText=user;
+/* LANGSUNG TAMPIL PLAY GATE */
+playGate.classList.remove('hidden');
+}
+/* BELUM LOGIN */
+else{
+loginModal.classList.remove('hidden');
+}
+};
+
+</script>
+</body>
+</html>
